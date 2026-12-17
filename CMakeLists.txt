@@ -25,6 +25,7 @@ FetchContent_MakeAvailable(nlohmann_json)
 add_library(canmon_core STATIC
     src/core/LogFileSource.cpp
     src/core/ConfigLoader.cpp
+    src/core/Decoder.cpp
 )
 
 target_include_directories(canmon_core PUBLIC include)
