@@ -12,33 +12,48 @@ int main()
 
 
 
+
 #include <iostream>
-#include "canmon/CanFrame.h" 
+#include <exception>
+#include <iomanip>
+
+#include "canmon/LogFileSource.h"
 
 int main()
 {
-    canmon::CanFrame frame{};
+    try
+    {
+        canmon::LogFileSource source("data/drive.log");
 
-    frame.timestamp = 1698412345.123456;
-    frame.id = 0x0C4;
-    frame.interfaceName = "vcan0";
-    frame.dlc = 8;
+        std::size_t framesRead{};
 
-    frame.data = {
-        0x40, 0x1F, 0xC4, 0x09,
-        0x00, 0x00, 0x00, 0x00
-    };
+        while (auto frame = source.next())
+        {
+            ++framesRead;
 
-    std::cout << "CAN ID: " << frame.id << '\n';
+            std::cout << "CAN ID: 0x"
+                      << std::hex << frame->id
+                      << std::dec
+                      << " | Interface: "
+                      << frame->interfaceName
+                      << " | DLC: "
+                      << static_cast<int>(frame->dlc)
+                      << '\n';
+        }
 
-    std::cout << "Interface: "
-              << frame.interfaceName << '\n';
+        std::cout << "\nValid frames: "
+                  << framesRead << '\n';
 
-    std::cout << "Payload length: "
-              << static_cast<int>(frame.dlc) << '\n';
+        std::cout << "Malformed lines: "
+                  << source.malformedLines()
+                  << '\n';
 
-    std::cout << "Payload size: "
-              << frame.data.size() << " bytes\n";
+        return 0;
+    }
+    catch (const std::exception& error)
+    {
+        std::cerr << error.what() << '\n';
 
-    return 0;
+        return 1;
+    }
 }
