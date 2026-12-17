@@ -19,8 +19,8 @@ Under development.
 
 ## Features
 
-- CAN log file input (planned)
-- Live SocketCAN input (planned)
-- Signal decoding (planned)
-- Rule-based alerts (planned)
-- Automated testing (planned)
+- CAN log file input (implemented)
+- Live SocketCAN input (implementation pending)
+- Signal decoding (in progress)
+- Rule-based alerts (pending)
+- Automated testing (pending)
