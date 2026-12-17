@@ -5,8 +5,6 @@ decoding and monitoring automotive CAN signals.
 
 ## Project Status
 
-## Project Status
-
 ### Completed
 - Linux development environment setup using WSL2 + Ubuntu
 - Virtual CAN (vcan0) configuration
