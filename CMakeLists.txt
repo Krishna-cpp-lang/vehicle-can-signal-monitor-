@@ -11,6 +11,8 @@ add_executable(canmon
     src/app/main.cpp
 )
 
+target_include_directories(canmon PRIVATE include)
+
 target_compile_options(canmon PRIVATE
     -Wall
     -Wextra
