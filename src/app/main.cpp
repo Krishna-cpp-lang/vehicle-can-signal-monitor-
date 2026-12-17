@@ -10,10 +10,7 @@ int main()
 }
 */
 
-
-
-
-#include <iostream>
+/*#include <iostream>
 #include <exception>
 #include <iomanip>
 
@@ -47,6 +44,46 @@ int main()
         std::cout << "Malformed lines: "
                   << source.malformedLines()
                   << '\n';
+
+        return 0;
+    }
+    catch (const std::exception& error)
+    {
+        std::cerr << error.what() << '\n';
+
+        return 1;
+    }
+}*/
+
+// configuration loader test
+#include <iostream>
+#include <exception>
+
+#include "canmon/ConfigLoader.h"
+
+int main()
+{
+    try
+    {
+        auto signals =
+            canmon::ConfigLoader::load(
+                "config/signals.json");
+
+        std::cout << "Configuration loaded successfully\n";
+
+        std::cout << "Total signals: "
+                  << signals.size() << '\n';
+
+        for (const auto& signal : signals)
+        {
+            std::cout << signal.name
+                      << " | CAN ID: 0x"
+                      << std::hex << signal.canId
+                      << std::dec
+                      << " | Scale: " << signal.scale
+                      << " | Unit: " << signal.unit
+                      << '\n';
+        }
 
         return 0;
     }

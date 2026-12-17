@@ -7,11 +7,31 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+# External dependencies
+include(FetchContent)
+
+FetchContent_Declare(
+    nlohmann_json
+    GIT_REPOSITORY https://github.com/nlohmann/json.git
+    GIT_TAG v3.11.3
+    GIT_SHALLOW TRUE
+)
+
+FetchContent_MakeAvailable(nlohmann_json)
+
+# Core static library
 add_library(canmon_core STATIC
     src/core/LogFileSource.cpp
+    src/core/ConfigLoader.cpp
 )
 
 target_include_directories(canmon_core PUBLIC include)
+
+target_link_libraries(canmon_core PRIVATE
+    nlohmann_json::nlohmann_json
+)
 
 target_compile_options(canmon_core PRIVATE
     -Wall
@@ -20,6 +40,7 @@ target_compile_options(canmon_core PRIVATE
     -Werror
 )
 
+# Main application
 add_executable(canmon
     src/app/main.cpp
 )

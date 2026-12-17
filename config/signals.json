@@ -1,0 +1,98 @@
+
+{
+    "signals": [
+        {
+            "name": "VehicleSpeed",
+            "can_id": "0x0C4",
+            "start_bit": 0,
+            "bit_length": 16,
+            "byte_order": "intel",
+            "signed": false,
+            "scale": 0.01,
+            "offset": 0,
+            "unit": "km/h",
+            "min": 0,
+            "max": 250,
+            "timeout_ms": 500
+        },
+        {
+            "name": "EngineRPM",
+            "can_id": "0x0C4",
+            "start_bit": 16,
+            "bit_length": 16,
+            "byte_order": "intel",
+            "signed": false,
+            "scale": 0.25,
+            "offset": 0,
+            "unit": "rpm",
+            "min": 0,
+            "max": 8000,
+            "timeout_ms": 500
+        },
+        {
+            "name": "CoolantTemp",
+            "can_id": "0x1F0",
+            "start_bit": 0,
+            "bit_length": 8,
+            "byte_order": "intel",
+            "signed": false,
+            "scale": 1,
+            "offset": -40,
+            "unit": "C",
+            "min": -40,
+            "max": 150,
+            "timeout_ms": 500
+        },
+        {
+            "name": "BatteryVoltage",
+            "can_id": "0x1F0",
+            "start_bit": 8,
+            "bit_length": 16,
+            "byte_order": "intel",
+            "signed": false,
+            "scale": 0.001,
+            "offset": 0,
+            "unit": "V",
+            "min": 0,
+            "max": 16,
+            "timeout_ms": 500
+        },
+        {
+            "name": "GearPosition",
+            "can_id": "0x2A0",
+            "start_bit": 0,
+            "bit_length": 4,
+            "byte_order": "intel",
+            "signed": false,
+            "scale": 1,
+            "offset": 0,
+            "unit": "enum",
+            "min": 0,
+            "max": 8,
+            "timeout_ms": 500
+        }
+    ],
+    "rules": [
+        {
+            "signal": "VehicleSpeed",
+            "name": "OVERSPEED",
+            "operator": ">",
+            "threshold": 130,
+            "debounce": 3
+        },
+        {
+            "signal": "CoolantTemp",
+            "name": "OVERHEAT",
+            "operator": ">",
+            "threshold": 110,
+            "debounce": 3
+        },
+        {
+            "signal": "BatteryVoltage",
+            "name": "LOW_BATTERY",
+            "operator": "<",
+            "threshold": 11.5,
+            "debounce": 3
+        }
+    ]
+}
