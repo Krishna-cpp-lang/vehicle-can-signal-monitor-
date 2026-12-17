@@ -5,7 +5,31 @@ decoding and monitoring automotive CAN signals.
 
 ## Project Status
 
-Under development.
+## Project Status
+
+### Completed
+- Linux development environment setup using WSL2 + Ubuntu
+- Virtual CAN (vcan0) configuration
+- CAN send/receive test using cansend and candump
+- Git and GitHub project setup
+- Initial CMake-based C++ project structure
+- CAN frame data model (`CanFrame`)
+- Frame source abstraction (`IFrameSource`)
+- Log file parsing (`LogFileSource`)
+- Parser validation with valid and malformed frames
+
+### In Progress
+- JSON-based signal configuration
+- Signal decoding
+
+### Pending
+- Rule engine
+- Alerts and CSV output
+- CLI argument handling
+- Unit testing
+- Live SocketCAN source implementation
+- Logging with spdlog
+- Coverage / Valgrind / sanitizers
 
 ## Development Environment
 
@@ -19,8 +43,8 @@ Under development.
 
 ## Features
 
-- CAN log file input (planned)
-- Live SocketCAN input (planned)
-- Signal decoding (planned)
-- Rule-based alerts (planned)
-- Automated testing (planned)
+- CAN log file input (implemented)
+- Live SocketCAN input (implementation pending)
+- Signal decoding (in progress)
+- Rule-based alerts (pending)
+- Automated testing (pending)
