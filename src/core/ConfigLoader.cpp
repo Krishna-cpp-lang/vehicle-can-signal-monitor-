@@ -18,7 +18,7 @@ namespace canmon
     namespace
     {
         std::uint32_t parseCanId(
-            const std::string& text)
+            const std::string &text)
         {
             if (text.size() < 3 ||
                 text.size() > 5 ||
@@ -48,12 +48,12 @@ namespace canmon
         }
 
         int readInteger(
-            const json& item,
-            const std::string& field,
+            const json &item,
+            const std::string &field,
             int minimum,
             int maximum)
         {
-            const auto& value = item.at(field);
+            const auto &value = item.at(field);
 
             if (!value.is_number_integer())
             {
@@ -73,8 +73,8 @@ namespace canmon
         }
 
         void validateBits(
-            const SignalDef& signal,
-            std::array<bool, 64>& occupied)
+            const SignalDef &signal,
+            std::array<bool, 64> &occupied)
         {
             int bit = signal.startBit;
 
@@ -83,15 +83,13 @@ namespace canmon
                 if (bit < 0 || bit >= 64)
                 {
                     throw std::runtime_error(
-                        "Invalid start_bit/bit_length: "
-                        + signal.name);
+                        "Invalid start_bit/bit_length: " + signal.name);
                 }
 
                 if (occupied[bit])
                 {
                     throw std::runtime_error(
-                        "Overlapping signal bits: "
-                        + signal.name);
+                        "Overlapping signal bits: " + signal.name);
                 }
 
                 occupied[bit] = true;
@@ -111,15 +109,14 @@ namespace canmon
     }
 
     std::vector<SignalDef> ConfigLoader::load(
-        const std::string& filePath)
+        const std::string &filePath)
     {
         std::ifstream file(filePath);
 
         if (!file.is_open())
         {
             throw std::runtime_error(
-                "Unable to open configuration: "
-                + filePath);
+                "Unable to open configuration: " + filePath);
         }
 
         try
@@ -127,7 +124,7 @@ namespace canmon
             json document;
             file >> document;
 
-            const auto& items = document.at("signals");
+            const auto &items = document.at("signals");
 
             if (!items.is_array() || items.empty())
             {
@@ -141,9 +138,10 @@ namespace canmon
 
             std::unordered_map<
                 std::uint32_t,
-                std::array<bool, 64>> occupiedBits;
+                std::array<bool, 64>>
+                occupiedBits;
 
-            for (const auto& item : items)
+            for (const auto &item : items)
             {
                 SignalDef signal{};
 
@@ -154,8 +152,7 @@ namespace canmon
                     !names.insert(signal.name).second)
                 {
                     throw std::runtime_error(
-                        "Empty or duplicate signal name: "
-                        + signal.name);
+                        "Empty or duplicate signal name: " + signal.name);
                 }
 
                 signal.canId = parseCanId(
@@ -239,11 +236,124 @@ namespace canmon
 
             return signals;
         }
+        catch (const json::exception &error)
+        {
+            throw std::runtime_error(
+                std::string("JSON configuration error: ") + error.what());
+        }
+    }
+
+    std::vector<RuleDef> ConfigLoader::loadRules(
+        const std::string& filePath)
+    {
+        std::ifstream file(filePath);
+
+        if (!file.is_open())
+        {
+            throw std::runtime_error(
+                "Unable to open configuration: "
+                + filePath);
+        }
+
+        try
+        {
+            json document;
+            file >> document;
+
+            const auto& items = document.at("rules");
+
+            if (!items.is_array())
+            {
+                throw std::runtime_error(
+                    "rules must be an array");
+            }
+
+            std::unordered_set<std::string> signalNames;
+            std::unordered_set<std::string> ruleNames;
+
+            for (const auto& item : document.at("signals"))
+            {
+                signalNames.insert(
+                    item.at("name").get<std::string>());
+            }
+
+            std::vector<RuleDef> rules;
+
+            for (const auto& item : items)
+            {
+                RuleDef rule{};
+
+                rule.signal =
+                    item.at("signal").get<std::string>();
+
+                rule.name =
+                    item.at("name").get<std::string>();
+
+                if (signalNames.count(rule.signal) == 0)
+                {
+                    throw std::runtime_error(
+                        "Unknown rule signal: " + rule.signal);
+                }
+
+                if (rule.name.empty() ||
+                    !ruleNames.insert(rule.name).second)
+                {
+                    throw std::runtime_error(
+                        "Empty or duplicate rule name: "
+                        + rule.name);
+                }
+
+                const auto operation =
+                    item.at("operator").get<std::string>();
+
+                if (operation == ">")
+                {
+                    rule.comparison =
+                        Comparison::GreaterThan;
+                }
+                else if (operation == "<")
+                {
+                    rule.comparison =
+                        Comparison::LessThan;
+                }
+                else
+                {
+                    throw std::runtime_error(
+                        "Invalid rule operator: " + operation);
+                }
+
+                rule.threshold =
+                    item.at("threshold").get<double>();
+
+                if (!std::isfinite(rule.threshold))
+                {
+                    throw std::runtime_error(
+                        "Invalid rule threshold");
+                }
+
+                rule.debounce = 3;
+
+                if (item.contains("debounce"))
+                {
+                    rule.debounce =
+                        static_cast<std::size_t>(
+                            readInteger(
+                                item,
+                                "debounce",
+                                1,
+                                1000000));
+                }
+
+                rules.push_back(rule);
+            }
+
+            return rules;
+        }
         catch (const json::exception& error)
         {
             throw std::runtime_error(
-                std::string("JSON configuration error: ")
+                std::string("JSON rule error: ")
                 + error.what());
         }
     }
-}
+} // namespace canmon

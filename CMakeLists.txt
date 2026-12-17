@@ -26,6 +26,7 @@ add_library(canmon_core STATIC
     src/core/LogFileSource.cpp
     src/core/ConfigLoader.cpp
     src/core/Decoder.cpp
+    src/core/RuleEngine.cpp
 )
 
 target_include_directories(canmon_core PUBLIC include)
