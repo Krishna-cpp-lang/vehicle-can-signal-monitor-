@@ -1,0 +1,9 @@
+build/
+logs/
+coverage/
+alerts.csv
+*.o
+*.a
+*.so
+*.gcda
+*.gcno
